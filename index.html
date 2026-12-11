@@ -119,9 +119,12 @@
         }
         #circle-stage {
             position: relative;
-            width: min(76vw, 74vh);
-            height: min(76vw, 74vh);
+            /* 高度扣掉 header + footer + 按鈕 + 間距，避免在短螢幕溢出 */
+            width: min(72vw, calc(100vh - 220px));
+            height: min(72vw, calc(100vh - 220px));
             flex-shrink: 0;
+            /* 漂浮窗超出 circle-stage 範圍時不裁切 */
+            overflow: visible;
         }
         .orbit-card {
             position: absolute;
@@ -131,6 +134,12 @@
             align-items: center;
             justify-content: center;
             transform: translate(-50%, -50%);
+            /* 確保漂浮窗不被 orbit-card 裁切 */
+            overflow: visible;
+        }
+        /* 漂浮窗 z-index 高於一切，確保不被任何元素遮擋 */
+        .group-tooltip {
+            z-index: 9999 !important;
         }
 
         /* ===== 底部藍色動態圓圈 canvas ===== */
@@ -360,7 +369,7 @@
     </header>
 
     <!-- 主要互動內容區 -->
-    <main class="relative z-10 flex-grow flex items-center justify-center px-4 py-4">
+    <main class="relative z-10 flex-grow flex items-center justify-center px-4" style="padding-top:4.5rem; padding-bottom:1rem; overflow:visible;">
 
         <!-- ==================== 視圖 1：首頁五卡片圓形排列（純淨版） ==================== -->
         <section id="home-view" class="hidden fade-enter flex-col items-center justify-center w-full">
