@@ -89,15 +89,11 @@
             opacity: 0;
             transform: translateY(6px);
             transition: opacity 0.22s ease, transform 0.22s ease;
-            max-width: min(260px, 80vw);  /* 手機上不超出視窗寬度 */
+            max-width: min(260px, 80vw);
         }
         #group-tooltip.show {
             opacity: 1;
             transform: translateY(0);
-        }
-        /* 觸控裝置不顯示懸浮窗（hover 無法精確觸發） */
-        @media (hover: none) {
-            #group-tooltip { display: none !important; }
         }
         #group-tooltip .tip-inner {
             background: rgba(240, 236, 229, 0.97);
@@ -622,9 +618,19 @@
         }
 
         document.querySelectorAll('[data-group]').forEach(btn => {
+            // 滑鼠（桌面）
             btn.addEventListener('mouseenter', e => showTooltip(e, btn.dataset.group));
             btn.addEventListener('mousemove',  e => { if (tipVisible) positionTooltip(e); });
             btn.addEventListener('mouseleave', hideTooltip);
+            // 觸控（手機）：點按顯示，放開後 2 秒自動消失
+            btn.addEventListener('touchstart', e => {
+                e.preventDefault();
+                const t = e.touches[0];
+                showTooltip(t, btn.dataset.group);
+            }, { passive: false });
+            btn.addEventListener('touchend', () => {
+                setTimeout(hideTooltip, 2000);
+            });
         });
 
         // ==================== 2.5 抽籤頁面與五組真實音檔邏輯 ====================
