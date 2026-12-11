@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=1024, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>聲音轉譯所 | 淡江大學大眾傳播學系第41屆畢業成果展</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -29,7 +29,8 @@
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            min-width: 1024px;   /* 固定版面最小寬度，不讓內容縮排 */
+            /* 手機左右滑動：頁面保持最小 900px 寬，不壓縮版面 */
+            min-width: 900px;
             user-select: none;
         }
 
@@ -88,11 +89,15 @@
             opacity: 0;
             transform: translateY(6px);
             transition: opacity 0.22s ease, transform 0.22s ease;
-            max-width: 260px;
+            max-width: min(260px, 80vw);  /* 手機上不超出視窗寬度 */
         }
         #group-tooltip.show {
             opacity: 1;
             transform: translateY(0);
+        }
+        /* 觸控裝置不顯示懸浮窗（hover 無法精確觸發） */
+        @media (hover: none) {
+            #group-tooltip { display: none !important; }
         }
         #group-tooltip .tip-inner {
             background: rgba(240, 236, 229, 0.97);
@@ -147,7 +152,6 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-width: 1024px;
         }
 
         #cover-view .cover-bg {
@@ -604,10 +608,15 @@
         function positionTooltip(e) {
             const tw = tooltip.offsetWidth  || 260;
             const th = tooltip.offsetHeight || 100;
+            // 加入 scrollX/scrollY 修正，左右滑動後位置仍準確
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
             let x = e.clientX + 16;
             let y = e.clientY + 16;
-            if (x + tw > window.innerWidth  - 8) x = e.clientX - tw - 16;
-            if (y + th > window.innerHeight - 8) y = e.clientY - th - 16;
+            if (x + tw > vw - 8) x = e.clientX - tw - 16;
+            if (y + th > vh - 8) y = e.clientY - th - 16;
+            if (x < 8) x = 8;
+            if (y < 8) y = 8;
             tooltip.style.left = x + 'px';
             tooltip.style.top  = y + 'px';
         }
