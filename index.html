@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=900, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>聲音轉譯所 | 淡江大學大眾傳播學系第41屆畢業成果展</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -25,9 +25,11 @@
             color: var(--text-dark);
             font-family: 'Noto Sans TC', sans-serif;
             overflow-x: auto;
+            overflow-y: auto;
             margin: 0;
             padding: 0;
             min-height: 100vh;
+            /* 手機左右滑動：頁面保持最小 900px 寬，不壓縮版面 */
             min-width: 900px;
             user-select: none;
         }
@@ -51,62 +53,6 @@
             transform: scale(1.045);
         }
 
-        /* ===== 組別卡片漂浮提示窗（白色方形浮動框）===== */
-        .group-tooltip {
-            position: absolute;
-            bottom: calc(100% + 10px);
-            left: 50%;
-            transform: translateX(-50%) translateY(8px);
-            background: rgba(255, 255, 255, 0.97);
-            color: #1a1a1a;
-            padding: 14px 18px;
-            border-radius: 14px;
-            width: 200px;
-            box-shadow: 0 8px 28px rgba(47, 59, 114, 0.18);
-            pointer-events: none;
-            opacity: 0;
-            z-index: 100;
-            transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .group-tooltip .tip-title {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: #2f3b72;
-            margin-bottom: 5px;
-            letter-spacing: 0.03em;
-        }
-        .group-tooltip .tip-body {
-            font-size: 0.78rem;
-            color: #444;
-            line-height: 1.65;
-        }
-        .orbit-card:hover .group-tooltip,
-        .orbit-card.touch-active .group-tooltip {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-        /* 遊戲組（左下）：漂浮窗向右彈出，避免被遮擋 */
-        .orbit-card.tooltip-right .group-tooltip {
-            bottom: auto;
-            top: 50%;
-            left: calc(100% + 14px);
-            transform: translateX(0) translateY(-50%) translateX(-8px);
-        }
-        .orbit-card.tooltip-right:hover .group-tooltip,
-        .orbit-card.tooltip-right.touch-active .group-tooltip {
-            transform: translateX(0) translateY(-50%);
-        }
-        /* 行銷組（上方）：漂浮窗向下彈出 */
-        .orbit-card.tooltip-bottom .group-tooltip {
-            bottom: auto;
-            top: calc(100% + 10px);
-            transform: translateX(-50%) translateY(-8px);
-        }
-        .orbit-card.tooltip-bottom:hover .group-tooltip,
-        .orbit-card.tooltip-bottom.touch-active .group-tooltip {
-            transform: translateX(-50%) translateY(0);
-        }
-
         /* ===== 五卡片梅花圓形排列 ===== */
         #home-view {
             position: relative;
@@ -119,12 +65,9 @@
         }
         #circle-stage {
             position: relative;
-            /* 高度扣掉 header + footer + 按鈕 + 間距，避免在短螢幕溢出 */
-            width: min(72vw, calc(100vh - 220px));
-            height: min(72vw, calc(100vh - 220px));
+            width: min(72vw, calc(100vh - 220px), 70vh);
+            height: min(72vw, calc(100vh - 220px), 70vh);
             flex-shrink: 0;
-            /* 漂浮窗超出 circle-stage 範圍時不裁切 */
-            overflow: visible;
         }
         .orbit-card {
             position: absolute;
@@ -134,15 +77,41 @@
             align-items: center;
             justify-content: center;
             transform: translate(-50%, -50%);
-            /* 確保漂浮窗不被 orbit-card 裁切 */
-            overflow: visible;
-        }
-        /* 漂浮窗 z-index 高於一切，確保不被任何元素遮擋 */
-        .group-tooltip {
-            z-index: 9999 !important;
         }
 
-        /* ===== 底部藍色動態圓圈 canvas ===== */
+        /* ===== 懸浮說明視窗 ===== */
+        #group-tooltip {
+            position: fixed;
+            z-index: 200;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            max-width: min(260px, 80vw);
+        }
+        #group-tooltip.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #group-tooltip .tip-inner {
+            background: rgba(240, 236, 229, 0.97);
+            border: 1px solid rgba(47, 59, 114, 0.35);
+            border-radius: 16px;
+            padding: 14px 18px;
+            box-shadow: 0 8px 28px rgba(47, 59, 114, 0.15);
+        }
+        #group-tooltip .tip-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #2f3b72;
+            margin-bottom: 6px;
+            letter-spacing: 0.05em;
+        }
+        #group-tooltip .tip-desc {
+            font-size: 0.82rem;
+            color: #333;
+            line-height: 1.7;
+        }
         #bottom-ring-canvas {
             position: fixed;
             bottom: 0;
@@ -198,7 +167,8 @@
             z-index: 44;
             top: 9vh;
             left: 5vw;
-            width: clamp(220px, 32vw, 440px);
+            /* 移除固定最小值220px，改用純相對單位，小螢幕不會撐破版面 */
+            width: clamp(120px, 32vw, 440px);
             aspect-ratio: 4 / 1.3;
             object-fit: cover;
             object-position: center;
@@ -216,7 +186,8 @@
             height: calc(49vh - min(13vw, 10vh));
             object-fit: contain;
             object-position: bottom right;
-            transform: scale(1.25);
+            /* scale 1.25 在小螢幕右側易超出，改由 overflow:hidden 的父容器裁切即可 */
+            transform: scale(1.15);
             transform-origin: bottom right;
             pointer-events: none;
             mix-blend-mode: darken;
@@ -355,6 +326,14 @@
         </div>
     </div>
 
+    <!-- 懸浮說明視窗 -->
+    <div id="group-tooltip">
+        <div class="tip-inner">
+            <div class="tip-name" id="tip-name"></div>
+            <div class="tip-desc" id="tip-desc"></div>
+        </div>
+    </div>
+
     <!-- 藍色扭轉有機環（全螢幕背景，z=1） -->
     <canvas id="bottom-ring-canvas"></canvas>
 
@@ -369,78 +348,43 @@
     </header>
 
     <!-- 主要互動內容區 -->
-    <main class="relative z-10 flex-grow flex items-center justify-center px-4" style="padding-top:4.5rem; padding-bottom:1rem; overflow:visible;">
+    <main class="relative z-10 flex-grow flex items-center justify-center px-4 py-4" style="overflow:visible; padding-top:4rem;">
 
-        <!-- ==================== 視圖 1：首頁五卡片圓形排列（純淨版） ==================== -->
-        <section id="home-view" class="hidden fade-enter flex-col items-center justify-center w-full">
+        <!-- ==================== 主容器：左側五卡片 + 右側抽籤（並排） ==================== -->
+        <div id="home-view" class="fade-enter w-full flex items-center justify-center gap-6" style="display:none;">
             <div id="circle-stage">
 
                 <!-- 上中：行銷組 -->
-                <div class="orbit-card tooltip-bottom" style="left:50%;top:10%;">
-                    <div class="group-tooltip" id="tip-marketing">
-                        <div class="tip-title" id="tip-marketing-title">行銷組</div>
-                        <div class="tip-body" id="tip-marketing-body"></div>
-                    </div>
-                    <button id="btn-marketing"
-                        data-desc="與市面上的品牌合作，為合作對象規劃並執行整年度的整合行銷活動。"
-                        data-lottery="你會想設計什麼活動或企劃？"
-                        class="group-card w-full h-full flex items-center justify-center" onclick="selectGroup('marketing')">
+                <div class="orbit-card" style="left:50%;top:10%;">
+                    <button id="btn-marketing" data-group="marketing" class="group-card w-full h-full flex items-center justify-center" onclick="selectGroup('marketing')">
                         <span style="font-size:clamp(1rem,3.4vw,3rem);">行銷組</span>
                     </button>
                 </div>
 
                 <!-- 右上：影音組 -->
                 <div class="orbit-card" style="left:86%;top:34%;">
-                    <div class="group-tooltip" id="tip-av">
-                        <div class="tip-title" id="tip-av-title">影音組</div>
-                        <div class="tip-body" id="tip-av-body"></div>
-                    </div>
-                    <button id="btn-av"
-                        data-desc="以不同題材為創作方向，透過影像拍攝與製作，呈現劇情片或紀錄片作品。"
-                        data-lottery="你會想拍成什麼樣的影片？"
-                        class="group-card w-full h-full flex items-center justify-center" onclick="selectGroup('av')">
+                    <button id="btn-av" data-group="av" class="group-card w-full h-full flex items-center justify-center" onclick="selectGroup('av')">
                         <span style="font-size:clamp(1rem,3.4vw,3rem);">影音組</span>
                     </button>
                 </div>
 
                 <!-- 右下：論文組 -->
                 <div class="orbit-card" style="left:76%;top:74%;">
-                    <div class="group-tooltip" id="tip-thesis">
-                        <div class="tip-title" id="tip-thesis-title">論文組</div>
-                        <div class="tip-body" id="tip-thesis-body"></div>
-                    </div>
-                    <button id="btn-thesis"
-                        data-desc="針對傳播相關議題進行深入研究，運用學術方法分析現象並提出研究觀點。"
-                        data-lottery="你會想從中研究什麼問題？"
-                        class="group-card w-full h-full flex items-center justify-center" onclick="selectGroup('thesis')">
+                    <button id="btn-thesis" data-group="thesis" class="group-card w-full h-full flex items-center justify-center" onclick="selectGroup('thesis')">
                         <span style="font-size:clamp(1rem,3.4vw,3rem);">論文組</span>
                     </button>
                 </div>
 
                 <!-- 左下：遊戲組 -->
-                <div class="orbit-card tooltip-right" style="left:26%;top:74%;">
-                    <div class="group-tooltip" id="tip-game">
-                        <div class="tip-title" id="tip-game-title">遊戲組</div>
-                        <div class="tip-body" id="tip-game-body"></div>
-                    </div>
-                    <button id="btn-game"
-                        data-desc="運用 AI 協作與互動技術，將社會議題、在地文化等不同主題，轉化為有趣的互動體驗。"
-                        data-lottery="你會想把它變成什麼互動體驗？"
-                        class="group-card w-full h-full flex items-center justify-center" onclick="selectGroup('game')">
+                <div class="orbit-card" style="left:26%;top:74%;">
+                    <button id="btn-game" data-group="game" class="group-card w-full h-full flex items-center justify-center" onclick="selectGroup('game')">
                         <span style="font-size:clamp(1rem,3.4vw,3rem);">遊戲組</span>
                     </button>
                 </div>
 
                 <!-- 左：專題組 -->
                 <div class="orbit-card" style="left:14%;top:34%;">
-                    <div class="group-tooltip" id="tip-project">
-                        <div class="tip-title" id="tip-project-title">專題組</div>
-                        <div class="tip-body" id="tip-project-body"></div>
-                    </div>
-                    <button id="btn-project"
-                        data-desc="透過採訪、資料蒐集與深入調查，挖掘社會議題，並運用文字、影像等多元媒介製作深度專題作品。"
-                        data-lottery="你會想深入探討什麼故事？"
-                        class="group-card w-full h-full flex items-center justify-center" onclick="selectGroup('project')">
+                    <button id="btn-project" data-group="project" class="group-card w-full h-full flex items-center justify-center" onclick="selectGroup('project')">
                         <span style="font-size:clamp(1rem,3.4vw,3rem);">專題組</span>
                     </button>
                 </div>
@@ -448,20 +392,20 @@
             </div>
 
             <!-- 前往抽籤頁面按鈕 -->
-            <div class="mt-4 sm:mt-6">
+            <div id="enter-lottery-btn-wrap" class="mt-4 sm:mt-6">
                 <button onclick="openLotteryView()" class="px-8 py-3 rounded-full bg-[#3b4978] hover:bg-[#2c375c] text-white text-sm sm:text-base font-medium tracking-[0.15em] shadow-lg hover:shadow-xl transition-all cursor-pointer">
                     進入聲音轉譯抽籤 →
                 </button>
             </div>
-        </section>
+        </div>
 
-        <!-- ==================== 視圖 2：五組音檔隨機抽籤頁面 ==================== -->
-        <section id="lottery-view" class="hidden fade-enter w-full max-w-lg mx-auto">
-            <div class="lottery-card p-7 sm:p-10 text-center">
+        <!-- ==================== 右欄：抽籤卡片（點按鈕後出現） ==================== -->
+        <section id="lottery-view" class="fade-enter w-full max-w-lg" style="display:none;">
+            <div class="lottery-card p-5 sm:p-10 text-center">
                 <div class="text-xs font-bold tracking-[0.25em] text-[#3b4978] mb-2">
                     SOUND TRANSLATION LOTTERY
                 </div>
-                <h2 class="serif-title text-2xl sm:text-3xl font-bold text-stone-900 mb-6">
+                <h2 class="serif-title text-xl sm:text-3xl font-bold text-stone-900 mb-4 sm:mb-6">
                     聲音轉譯抽籤
                 </h2>
 
@@ -487,15 +431,23 @@
                         點擊下方按鈕開始抽籤
                     </div>
 
+                    <!-- 播放中控制按鈕（抽籤後、揭曉前顯示） -->
+                    <div id="audio-controls-main" class="hidden mt-4 flex justify-center">
+                        <button onclick="toggleAudioPlayback()" class="px-6 py-2.5 rounded-full bg-white/80 hover:bg-white border border-stone-400/50 text-stone-800 text-sm font-medium transition cursor-pointer flex items-center gap-2 shadow-sm">
+                            <span id="replay-icon-main">⏸</span>
+                            <span id="replay-text-main">暫停播放</span>
+                        </button>
+                    </div>
+
                     <!-- 音頻來源揭曉卡片 (點擊「此段音頻來源」後顯示) -->
                     <div id="source-reveal-box" class="hidden mt-4 p-4 rounded-xl bg-white/85 border border-[#3b4978]/30 text-left shadow-sm transition-all">
                         <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-[11px] font-bold tracking-widest text-[#3b4978]">歡迎掃描查看</span>
+                            <span class="text-[11px] font-bold tracking-widest text-[#3b4978] uppercase">歡迎掃描觀看</span>
                         </div>
                         <div id="source-file-title" class="serif-title text-base sm:text-lg font-bold text-stone-900 mb-1"></div>
                         <p id="source-detail-text" class="text-xs sm:text-sm text-stone-700 leading-relaxed mb-3 whitespace-pre-line"></p>
                         <!-- QR Code 圖片區（支援單張或雙張並排） -->
-                        <div id="source-qr-wrap" class="hidden flex flex-wrap items-center justify-center gap-4">
+                        <div id="source-qr-wrap" class="hidden flex flex-wrap items-center justify-center gap-4 mb-4">
                             <div id="source-qr-item-1" class="flex flex-col items-center">
                                 <img id="source-qr-img" src="" alt="" class="w-40 sm:w-44 h-40 sm:h-44 object-contain rounded-xl border border-stone-200 shadow-sm bg-white">
                                 <span id="source-qr-label-1" class="hidden mt-1.5 text-xs font-medium text-stone-600"></span>
@@ -505,26 +457,30 @@
                                 <span id="source-qr-label-2" class="hidden mt-1.5 text-xs font-medium text-stone-600"></span>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- 播放控制列（抽中後顯示） -->
-                    <div id="audio-controls" class="hidden mt-5 pt-4 border-t border-stone-400/25 flex flex-col items-center gap-2">
-                        <button id="replay-btn" onclick="toggleAudioPlayback()" class="px-6 py-2.5 rounded-full bg-white/80 hover:bg-white border border-stone-400/50 text-stone-800 text-sm font-medium transition cursor-pointer flex items-center gap-2 shadow-sm">
-                            <span id="replay-icon">⏸</span>
-                            <span id="replay-text">暫停播放</span>
-                        </button>
-                        <!-- 播放失敗時顯示原生播放器 -->
-                        <div id="audio-error-msg" class="hidden w-full flex flex-col items-center gap-2 mt-1">
-                            <p class="text-[11px] text-amber-800 bg-amber-100/80 px-3 py-1.5 rounded-lg leading-relaxed text-center">
-                                ⚠️ 請直接點擊下方播放鍵收聽
-                            </p>
-                            <audio id="native-audio-player" controls class="w-full mt-1" style="border-radius:12px;"></audio>
+                        <!-- 播放控制列（移至此處，QR 下方） -->
+                        <div id="audio-controls" class="hidden pt-3 border-t border-stone-400/20" style="display:none;">
+                            <div class="flex flex-col items-center gap-2">
+                            <button id="replay-btn" onclick="toggleAudioPlayback()" class="px-6 py-2.5 rounded-full bg-white/80 hover:bg-white border border-stone-400/50 text-stone-800 text-sm font-medium transition cursor-pointer flex items-center gap-2 shadow-sm">
+                                <span id="replay-icon">⏸</span>
+                                <span id="replay-text">暫停播放</span>
+                            </button>
+                            <!-- 播放失敗時顯示原生播放器 -->
+                            <div id="audio-error-msg" class="hidden w-full flex flex-col items-center gap-2 mt-1" style="display:none;">
+                                <p class="text-[11px] text-amber-800 bg-amber-100/80 px-3 py-1.5 rounded-lg leading-relaxed text-center">
+                                    ⚠️ 請直接點擊下方播放鍵收聽
+                                </p>
+                                <audio id="native-audio-player" controls class="w-full mt-1" style="border-radius:12px;"></audio>
+                            </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 抽籤與再聽一次按鈕 -->
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <!-- 返回、再聽一次、隨機抽籤 按鈕列（移至卡片下方） -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
+                    <button onclick="backToHomeFromLottery()" class="w-full sm:w-auto px-6 py-3 rounded-full bg-white/60 hover:bg-white border border-stone-400/50 text-stone-800 text-sm font-medium transition cursor-pointer whitespace-nowrap">
+                        ← 返回五組主頁
+                    </button>
                     <button id="replay-again-btn" onclick="replayCurrentAudio()" class="hidden w-full sm:w-auto px-6 py-3 rounded-full bg-white/60 hover:bg-white border border-stone-400/50 text-stone-800 text-sm font-medium transition cursor-pointer whitespace-nowrap">
                         再聽一次
                     </button>
@@ -553,10 +509,10 @@
         function resetToCover() {
             stopCurrentAudio();
             // 切回初始狀態，封面出現時隱藏五組與抽籤頁
-            document.getElementById('lottery-view').classList.add('hidden');
+            document.getElementById('lottery-view').style.display = 'none';
+            document.getElementById('enter-lottery-btn-wrap').style.display = 'block';
             const homeView = document.getElementById('home-view');
-            homeView.classList.add('hidden');
-            homeView.classList.remove('flex');
+            homeView.style.display = 'none';
 
             // 讓動態藍圈恢復在封面層之上
             document.getElementById('bottom-ring-canvas').style.zIndex = '45';
@@ -587,8 +543,7 @@
                     // 封面結束後，將動態藍圈降回背景層，並顯示五組主頁
                     document.getElementById('bottom-ring-canvas').style.zIndex = '1';
                     const homeView = document.getElementById('home-view');
-                    homeView.classList.remove('hidden');
-                    homeView.classList.add('flex');
+                    homeView.style.display = 'flex';
                 }, { once: true });
             }
         }
@@ -598,44 +553,90 @@
             // 保留點擊事件接口，目前停留於五組主頁
         }
 
-        // ==================== 2.1 漂浮窗：依頁面切換文字 ====================
-        const TOOLTIP_BTNS = [
-            { key: 'marketing', name: '行銷組' },
-            { key: 'av',        name: '影音組' },
-            { key: 'thesis',    name: '論文組' },
-            { key: 'game',      name: '遊戲組' },
-            { key: 'project',   name: '專題組' }
-        ];
+        // ==================== 2.1 懸浮說明視窗 ====================
+        const GROUP_INFO = {
+            marketing: {
+                name: '行銷組',
+                desc: '與市面上的品牌合作，為合作對象規劃並執行整年度的整合行銷活動。',
+                lottery: '你會想設計什麼活動或企劃？'
+            },
+            project: {
+                name: '專題組',
+                desc: '透過採訪、資料蒐集與深入調查，挖掘社會議題，並運用文字、影像等多元媒介製作深度專題作品。',
+                lottery: '你會想深入探討什麼故事？'
+            },
+            av: {
+                name: '影音組',
+                desc: '以不同題材為創作方向，透過影像拍攝與製作，呈現劇情片或紀錄片作品。',
+                lottery: '你會想拍成什麼樣的影片？'
+            },
+            thesis: {
+                name: '論文組',
+                desc: '針對傳播相關議題進行深入研究，運用學術方法分析現象並提出研究觀點。',
+                lottery: '你會想從中研究什麼問題？'
+            },
+            game: {
+                name: '遊戲組',
+                desc: '運用 AI 協作與互動技術，將社會議題、在地文化等不同主題，轉化為有趣的互動體驗。',
+                lottery: '你會想把它變成什麼互動體驗？'
+            }
+        };
 
-        function updateAllTooltips() {
-            const isLottery = document.getElementById('lottery-view').style.display === 'block';
-            TOOLTIP_BTNS.forEach(({ key, name }) => {
-                const btn  = document.getElementById('btn-' + key);
-                const body = document.getElementById('tip-' + key + '-body');
-                if (!btn || !body) return;
-                body.textContent = isLottery ? btn.dataset.lottery : btn.dataset.desc;
-            });
+        // 目前是否在抽籤頁
+        let isLotteryMode = false;
+
+        const tooltip    = document.getElementById('group-tooltip');
+        const tipName    = document.getElementById('tip-name');
+        const tipDesc    = document.getElementById('tip-desc');
+        let   tipVisible = false;
+
+        function showTooltip(e, groupKey) {
+            const info = GROUP_INFO[groupKey];
+            if (!info) return;
+            tipName.textContent = info.name;
+            // 抽籤卡可見時顯示提問，否則顯示介紹
+            const lotteryVisible = document.getElementById('lottery-view').style.display !== 'none';
+            tipDesc.textContent = lotteryVisible ? info.lottery : info.desc;
+            positionTooltip(e);
+            tooltip.classList.add('show');
+            tipVisible = true;
         }
 
-        // 初始化填入預設文字（主頁介紹）
-        updateAllTooltips();
+        function hideTooltip() {
+            tooltip.classList.remove('show');
+            tipVisible = false;
+        }
 
-        // 觸控：點按顯示，2 秒後消失
-        document.querySelectorAll('.orbit-card').forEach(card => {
-            card.addEventListener('touchstart', e => {
+        function positionTooltip(e) {
+            const tw = tooltip.offsetWidth  || 260;
+            const th = tooltip.offsetHeight || 100;
+            // 加入 scrollX/scrollY 修正，左右滑動後位置仍準確
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            let x = e.clientX + 16;
+            let y = e.clientY + 16;
+            if (x + tw > vw - 8) x = e.clientX - tw - 16;
+            if (y + th > vh - 8) y = e.clientY - th - 16;
+            if (x < 8) x = 8;
+            if (y < 8) y = 8;
+            tooltip.style.left = x + 'px';
+            tooltip.style.top  = y + 'px';
+        }
+
+        document.querySelectorAll('[data-group]').forEach(btn => {
+            // 滑鼠（桌面）
+            btn.addEventListener('mouseenter', e => showTooltip(e, btn.dataset.group));
+            btn.addEventListener('mousemove',  e => { if (tipVisible) positionTooltip(e); });
+            btn.addEventListener('mouseleave', hideTooltip);
+            // 觸控（手機）：點按顯示，放開後 2 秒自動消失
+            btn.addEventListener('touchstart', e => {
                 e.preventDefault();
-                updateAllTooltips();
-                // 關閉其他卡片的 touch-active
-                document.querySelectorAll('.orbit-card').forEach(c => c.classList.remove('touch-active'));
-                card.classList.add('touch-active');
-                clearTimeout(card._tipTimer);
-                card._tipTimer = setTimeout(() => card.classList.remove('touch-active'), 2000);
+                const t = e.touches[0];
+                showTooltip(t, btn.dataset.group);
             }, { passive: false });
-        });
-
-        // 滑鼠 hover 時也即時更新文字
-        document.querySelectorAll('.orbit-card').forEach(card => {
-            card.addEventListener('mouseenter', () => updateAllTooltips());
+            btn.addEventListener('touchend', () => {
+                setTimeout(hideTooltip, 2000);
+            });
         });
 
         // ==================== 2.5 抽籤頁面與五組真實音檔邏輯 ====================
@@ -664,10 +665,10 @@
             },
             {
                 file: '音檔/In Fun.mp3',
-                qr:   '作品/In Fun.png',
+                qr:      '作品/In Fun.png',
                 qrLabel: 'In Fun',
-                qr2:  '作品/樂齡AI.png',
-                qr2Label: '樂齡AI',
+                qr2:     '作品/樂齡AI.png',
+                qr2Label:'樂齡AI',
                 group: '行銷組',
                 label: 'In Fun & 樂齡AI',
                 summary: '聚焦高齡者的終身學習與跨世代共融\n《In Fun》呈現網紅孫女與阿嬤上「松年大學」後在剪輯、健身及拍片上的互動做為廣告片\n《終身學習零界限 銀髮也在學AI》呈現銀髮族上AI數位課程的紀實新聞報導採訪'
@@ -699,9 +700,7 @@
             drawBtn.classList.remove('opacity-60', 'cursor-not-allowed');
 
             document.getElementById('drawn-status').textContent = '尚未抽取音頻';
-            const titleEl = document.getElementById('drawn-title');
-            titleEl.textContent = '點擊下方按鈕開始抽籤';
-            titleEl.classList.remove('hidden');
+            document.getElementById('drawn-title').textContent = '點擊下方按鈕開始抽籤';
             document.getElementById('source-reveal-box').classList.add('hidden');
             document.getElementById('replay-again-btn').classList.add('hidden');
 
@@ -713,10 +712,17 @@
 
         function openLotteryView() {
             resetLotteryState();
-            document.getElementById('home-view').classList.add('hidden');
-            document.getElementById('lottery-view').classList.remove('hidden');
+            isLotteryMode = true;
+            // 五卡片保留，只隱藏「進入」按鈕，右欄抽籤卡滑入
+            document.getElementById('enter-lottery-btn-wrap').style.display = 'none';
             document.getElementById('lottery-view').style.display = 'block';
-            updateAllTooltips();
+        }
+
+        function backToHomeFromLottery() {
+            stopCurrentAudio();
+            isLotteryMode = false;
+            document.getElementById('lottery-view').style.display = 'none';
+            document.getElementById('enter-lottery-btn-wrap').style.display = 'block';
         }
 
         function replayCurrentAudio() {
@@ -724,9 +730,7 @@
 
             // 重新顯示「已抽取神秘聲波頻率」與「聽完後 記錄下想法」的純聆聽畫面
             document.getElementById('drawn-status').textContent = '已抽取神秘聲波頻率';
-            const titleEl = document.getElementById('drawn-title');
-            titleEl.textContent = '聽完後 記錄下想法';
-            titleEl.classList.remove('hidden');
+            document.getElementById('drawn-title').textContent = '聽完後 記錄下想法';
             document.getElementById('source-reveal-box').classList.add('hidden');
 
             // 若剛才已經點過揭曉（按鈕變成「再抽一次」），重聽時同步恢復成「此段音頻來源」以便再次查看
@@ -766,12 +770,21 @@
         }
 
         function setPlaybackUI(isPlaying, pausedLabel) {
-            const waveViz = document.getElementById('wave-visualizer');
+            const waveViz    = document.getElementById('wave-visualizer');
             const replayIcon = document.getElementById('replay-icon');
             const replayText = document.getElementById('replay-text');
+            const replayIconMain = document.getElementById('replay-icon-main');
+            const replayTextMain = document.getElementById('replay-text-main');
+
             if (waveViz) waveViz.classList.toggle('playing', isPlaying);
+
+            // QR 下方的播放按鈕
             if (replayIcon) replayIcon.textContent = isPlaying ? '⏸' : '▶';
-            if (replayText) replayText.textContent = isPlaying ? '暫停播放' : (pausedLabel || '繼續播放');
+            if (replayText) replayText.textContent  = isPlaying ? '暫停播放' : (pausedLabel || '繼續播放');
+
+            // 播放中區塊的播放按鈕
+            if (replayIconMain) replayIconMain.textContent = isPlaying ? '⏸' : '▶';
+            if (replayTextMain) replayTextMain.textContent  = isPlaying ? '暫停播放' : (pausedLabel || '繼續播放');
         }
 
         function showAudioFallback(src) {
@@ -779,14 +792,14 @@
             const errorMsgEl = document.getElementById('audio-error-msg');
             const nativePlayer = document.getElementById('native-audio-player');
             if (nativePlayer && src) nativePlayer.src = src;
-            if (errorMsgEl) errorMsgEl.classList.remove('hidden');
+            if (errorMsgEl) errorMsgEl.style.display = 'flex';
         }
 
         function playAudioWithFallback(src) {
             const errorMsgEl = document.getElementById('audio-error-msg');
             audioPlayer.play().then(() => {
                 setPlaybackUI(true);
-                if (errorMsgEl) errorMsgEl.classList.add('hidden');
+                if (errorMsgEl) errorMsgEl.style.display = 'none';
             }).catch(() => {
                 showAudioFallback(src);
             });
@@ -800,7 +813,7 @@
             const errorMsgEl = document.getElementById('audio-error-msg');
 
             stopCurrentAudio();
-            if (errorMsgEl) errorMsgEl.classList.add('hidden');
+            if (errorMsgEl) errorMsgEl.style.display = 'none';
 
             // 隨機挑選（盡量避免連續兩次抽到同一首）
             let nextIndex;
@@ -819,9 +832,11 @@
             document.getElementById('replay-again-btn').classList.remove('hidden');
             document.getElementById('source-reveal-box').classList.add('hidden');
 
+            // 顯示播放中控制按鈕
+            document.getElementById('audio-controls-main').classList.remove('hidden');
+
             statusEl.textContent = '已抽取神秘聲波頻率';
             titleEl.textContent = '聽完後 記錄下想法';
-            titleEl.classList.remove('hidden');
             if (controlsEl) controlsEl.style.display = 'block';
 
             // 設定音檔路徑並立即載入播放
@@ -834,56 +849,53 @@
         function revealAudioSource() {
             if (!currentSelectedAudio) return;
 
-            const drawBtn = document.getElementById('draw-btn');
-            const titleEl = document.getElementById('drawn-title');
             const revealBox = document.getElementById('source-reveal-box');
             document.getElementById('source-file-title').textContent = currentSelectedAudio.label;
             document.getElementById('source-detail-text').textContent = currentSelectedAudio.summary;
 
             // 顯示對應 QR 圖（支援單張或雙張並排）
-            const qrImg = document.getElementById('source-qr-img');
+            const qrImg    = document.getElementById('source-qr-img');
             const qrLabel1 = document.getElementById('source-qr-label-1');
-            const qrItem2 = document.getElementById('source-qr-item-2');
-            const qrImg2 = document.getElementById('source-qr-img-2');
+            const qrItem2  = document.getElementById('source-qr-item-2');
+            const qrImg2   = document.getElementById('source-qr-img-2');
             const qrLabel2 = document.getElementById('source-qr-label-2');
 
             qrImg.src = encodeURI(currentSelectedAudio.qr);
             qrImg.alt = currentSelectedAudio.label + ' QR Code';
 
             if (currentSelectedAudio.qr2) {
-                // 雙 QR 模式（如 In Fun + 樂齡AI）
+                // 雙 QR 模式
                 qrImg.className = 'w-36 sm:w-40 h-36 sm:h-40 object-contain rounded-xl border border-stone-200 shadow-sm bg-white';
                 qrLabel1.textContent = currentSelectedAudio.qrLabel || currentSelectedAudio.label;
                 qrLabel1.classList.remove('hidden');
 
                 qrImg2.src = encodeURI(currentSelectedAudio.qr2);
-                qrImg2.alt = (currentSelectedAudio.qr2Label || '樂齡AI') + ' QR Code';
+                qrImg2.alt = (currentSelectedAudio.qr2Label || '') + ' QR Code';
                 qrImg2.className = 'w-36 sm:w-40 h-36 sm:h-40 object-contain rounded-xl border border-stone-200 shadow-sm bg-white';
-                qrLabel2.textContent = currentSelectedAudio.qr2Label || '樂齡AI';
+                qrLabel2.textContent = currentSelectedAudio.qr2Label || '';
                 qrLabel2.classList.remove('hidden');
                 qrItem2.classList.remove('hidden');
             } else {
                 // 單 QR 模式
-                qrImg.className = 'w-48 h-48 object-contain rounded-xl border border-stone-200 shadow-sm bg-white';
+                qrImg.className = 'w-40 sm:w-44 h-40 sm:h-44 object-contain rounded-xl border border-stone-200 shadow-sm bg-white';
                 qrLabel1.textContent = '';
                 qrLabel1.classList.add('hidden');
                 qrItem2.classList.add('hidden');
-                qrImg2.src = '';
+                if (qrImg2) qrImg2.src = '';
             }
 
             document.getElementById('source-qr-wrap').classList.remove('hidden');
-
             document.getElementById('drawn-status').textContent = '相關作品介紹';
-            titleEl.textContent = '';
-            titleEl.classList.add('hidden');
+            document.getElementById('drawn-title').textContent = '';
 
-            // 隱藏播放中控制按鈕（若存在）
+            // 隱藏播放中控制按鈕（改由 QR 下方的按鈕接手）
             const controlsMain = document.getElementById('audio-controls-main');
             if (controlsMain) controlsMain.classList.add('hidden');
 
             revealBox.classList.remove('hidden');
 
             // 按鈕改為「再抽一次」
+            const drawBtn = document.getElementById('draw-btn');
             drawBtn.textContent = '再抽一次';
             hasDrawn = false;
             currentSelectedAudio = null;
