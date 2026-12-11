@@ -62,8 +62,10 @@
         }
         #circle-stage {
             position: relative;
-            width: min(76vw, 74vh);
-            height: min(76vw, 74vh);
+            /* 保留正方形，但限制高度避免在短螢幕溢出：
+               扣掉 header(~56px) + footer(~40px) + 按鈕(~56px) + 間距(~32px) ≈ 184px */
+            width: min(76vw, calc(100vh - 184px), 74vh);
+            height: min(76vw, calc(100vh - 184px), 74vh);
             flex-shrink: 0;
         }
         .orbit-card {
@@ -164,7 +166,8 @@
             z-index: 44;
             top: 9vh;
             left: 5vw;
-            width: clamp(220px, 32vw, 440px);
+            /* 移除固定最小值220px，改用純相對單位，小螢幕不會撐破版面 */
+            width: clamp(120px, 32vw, 440px);
             aspect-ratio: 4 / 1.3;
             object-fit: cover;
             object-position: center;
@@ -182,7 +185,8 @@
             height: calc(49vh - min(13vw, 10vh));
             object-fit: contain;
             object-position: bottom right;
-            transform: scale(1.25);
+            /* scale 1.25 在小螢幕右側易超出，改由 overflow:hidden 的父容器裁切即可 */
+            transform: scale(1.15);
             transform-origin: bottom right;
             pointer-events: none;
             mix-blend-mode: darken;
@@ -396,11 +400,11 @@
 
         <!-- ==================== 視圖 2：五組音檔隨機抽籤頁面 ==================== -->
         <section id="lottery-view" class="hidden fade-enter w-full max-w-lg mx-auto">
-            <div class="lottery-card p-7 sm:p-10 text-center">
+            <div class="lottery-card p-5 sm:p-10 text-center">
                 <div class="text-xs font-bold tracking-[0.25em] text-[#3b4978] mb-2">
                     SOUND TRANSLATION LOTTERY
                 </div>
-                <h2 class="serif-title text-2xl sm:text-3xl font-bold text-stone-900 mb-6">
+                <h2 class="serif-title text-xl sm:text-3xl font-bold text-stone-900 mb-4 sm:mb-6">
                     聲音轉譯抽籤
                 </h2>
 
@@ -443,20 +447,22 @@
                         <p id="source-detail-text" class="text-xs sm:text-sm text-stone-700 leading-relaxed mb-3"></p>
                         <!-- QR Code 圖片 -->
                         <div id="source-qr-wrap" class="hidden flex justify-center mb-4">
-                            <img id="source-qr-img" src="" alt="" class="w-48 h-48 object-contain rounded-xl border border-stone-200 shadow-sm">
+                            <img id="source-qr-img" src="" alt="" class="w-full max-w-[12rem] sm:max-w-[13rem] h-auto object-contain rounded-xl border border-stone-200 shadow-sm">
                         </div>
                         <!-- 播放控制列（移至此處，QR 下方） -->
-                        <div id="audio-controls" class="hidden pt-3 border-t border-stone-400/20 flex flex-col items-center gap-2">
+                        <div id="audio-controls" class="hidden pt-3 border-t border-stone-400/20" style="display:none;">
+                            <div class="flex flex-col items-center gap-2">
                             <button id="replay-btn" onclick="toggleAudioPlayback()" class="px-6 py-2.5 rounded-full bg-white/80 hover:bg-white border border-stone-400/50 text-stone-800 text-sm font-medium transition cursor-pointer flex items-center gap-2 shadow-sm">
                                 <span id="replay-icon">⏸</span>
                                 <span id="replay-text">暫停播放</span>
                             </button>
                             <!-- 播放失敗時顯示原生播放器 -->
-                            <div id="audio-error-msg" class="hidden w-full flex flex-col items-center gap-2 mt-1">
+                            <div id="audio-error-msg" class="hidden w-full flex flex-col items-center gap-2 mt-1" style="display:none;">
                                 <p class="text-[11px] text-amber-800 bg-amber-100/80 px-3 py-1.5 rounded-lg leading-relaxed text-center">
                                     ⚠️ 請直接點擊下方播放鍵收聽
                                 </p>
                                 <audio id="native-audio-player" controls class="w-full mt-1" style="border-radius:12px;"></audio>
+                            </div>
                             </div>
                         </div>
                     </div>
@@ -673,8 +679,8 @@
 
             const controlsEl = document.getElementById('audio-controls');
             const errorMsgEl = document.getElementById('audio-error-msg');
-            if (controlsEl) controlsEl.classList.add('hidden');
-            if (errorMsgEl) errorMsgEl.classList.add('hidden');
+            if (controlsEl) controlsEl.style.display = 'none';
+            if (errorMsgEl) errorMsgEl.style.display = 'none';
         }
 
         function openLotteryView() {
@@ -760,14 +766,14 @@
             const errorMsgEl = document.getElementById('audio-error-msg');
             const nativePlayer = document.getElementById('native-audio-player');
             if (nativePlayer && src) nativePlayer.src = src;
-            if (errorMsgEl) errorMsgEl.classList.remove('hidden');
+            if (errorMsgEl) errorMsgEl.style.display = 'flex';
         }
 
         function playAudioWithFallback(src) {
             const errorMsgEl = document.getElementById('audio-error-msg');
             audioPlayer.play().then(() => {
                 setPlaybackUI(true);
-                if (errorMsgEl) errorMsgEl.classList.add('hidden');
+                if (errorMsgEl) errorMsgEl.style.display = 'none';
             }).catch(() => {
                 showAudioFallback(src);
             });
@@ -781,7 +787,7 @@
             const errorMsgEl = document.getElementById('audio-error-msg');
 
             stopCurrentAudio();
-            if (errorMsgEl) errorMsgEl.classList.add('hidden');
+            if (errorMsgEl) errorMsgEl.style.display = 'none';
 
             // 隨機挑選（盡量避免連續兩次抽到同一首）
             let nextIndex;
@@ -805,7 +811,7 @@
 
             statusEl.textContent = '已抽取神秘聲波頻率';
             titleEl.textContent = '聽完後 記錄下想法';
-            if (controlsEl) controlsEl.classList.remove('hidden');
+            if (controlsEl) controlsEl.style.display = 'block';
 
             // 設定音檔路徑並立即載入播放
             const encodedSrc = encodeURI(currentSelectedAudio.file);
