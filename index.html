@@ -65,10 +65,8 @@
         }
         #circle-stage {
             position: relative;
-            /* 保留正方形，但限制高度避免在短螢幕溢出：
-               扣掉 header(~56px) + footer(~40px) + 按鈕(~56px) + 間距(~32px) ≈ 184px */
-            width: min(76vw, calc(100vh - 184px), 74vh);
-            height: min(76vw, calc(100vh - 184px), 74vh);
+            width: min(72vw, calc(100vh - 220px), 70vh);
+            height: min(72vw, calc(100vh - 220px), 70vh);
             flex-shrink: 0;
         }
         .orbit-card {
@@ -350,7 +348,7 @@
     </header>
 
     <!-- 主要互動內容區 -->
-    <main class="relative z-10 flex-grow flex items-center justify-center px-4 py-4" style="overflow:hidden;">
+    <main class="relative z-10 flex-grow flex items-center justify-center px-4 py-4" style="overflow:visible; padding-top:4rem;">
 
         <!-- ==================== 主容器：左側五卡片 + 右側抽籤（並排） ==================== -->
         <div id="home-view" class="fade-enter w-full flex items-center justify-center gap-6" style="display:none;">
@@ -589,7 +587,9 @@
             const info = GROUP_INFO[groupKey];
             if (!info) return;
             tipName.textContent = info.name;
-            tipDesc.textContent = isLotteryMode ? info.lottery : info.desc;
+            // 抽籤卡可見時顯示提問，否則顯示介紹
+            const lotteryVisible = document.getElementById('lottery-view').style.display !== 'none';
+            tipDesc.textContent = lotteryVisible ? info.lottery : info.desc;
             positionTooltip(e);
             tooltip.classList.add('show');
             tipVisible = true;
