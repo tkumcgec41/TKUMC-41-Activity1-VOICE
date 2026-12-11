@@ -350,10 +350,10 @@
     </header>
 
     <!-- 主要互動內容區 -->
-    <main class="relative z-10 flex-grow flex items-center justify-center px-4 py-4">
+    <main class="relative z-10 flex-grow flex items-center justify-center px-4 py-4" style="overflow:hidden;">
 
         <!-- ==================== 視圖 1：首頁五卡片圓形排列（純淨版） ==================== -->
-        <section id="home-view" class="hidden fade-enter flex-col items-center justify-center w-full">
+        <section id="home-view" class="hidden fade-enter flex-col items-center justify-center w-full" style="display:none;">
             <div id="circle-stage">
 
                 <!-- 上中：行銷組 -->
@@ -402,7 +402,7 @@
         </section>
 
         <!-- ==================== 視圖 2：五組音檔隨機抽籤頁面 ==================== -->
-        <section id="lottery-view" class="hidden fade-enter w-full max-w-lg mx-auto">
+        <section id="lottery-view" class="hidden fade-enter w-full max-w-lg mx-auto" style="display:none;">
             <div class="lottery-card p-5 sm:p-10 text-center">
                 <div class="text-xs font-bold tracking-[0.25em] text-[#3b4978] mb-2">
                     SOUND TRANSLATION LOTTERY
@@ -504,10 +504,9 @@
         function resetToCover() {
             stopCurrentAudio();
             // 切回初始狀態，封面出現時隱藏五組與抽籤頁
-            document.getElementById('lottery-view').classList.add('hidden');
+            document.getElementById('lottery-view').style.display = 'none';
             const homeView = document.getElementById('home-view');
-            homeView.classList.add('hidden');
-            homeView.classList.remove('flex');
+            homeView.style.display = 'none';
 
             // 讓動態藍圈恢復在封面層之上
             document.getElementById('bottom-ring-canvas').style.zIndex = '45';
@@ -538,8 +537,7 @@
                     // 封面結束後，將動態藍圈降回背景層，並顯示五組主頁
                     document.getElementById('bottom-ring-canvas').style.zIndex = '1';
                     const homeView = document.getElementById('home-view');
-                    homeView.classList.remove('hidden');
-                    homeView.classList.add('flex');
+                    homeView.style.display = 'flex';
                 }, { once: true });
             }
         }
@@ -704,17 +702,15 @@
         function openLotteryView() {
             resetLotteryState();
             isLotteryMode = true;
-            document.getElementById('home-view').classList.add('hidden');
-            document.getElementById('lottery-view').classList.remove('hidden');
+            document.getElementById('home-view').style.display = 'none';
+            document.getElementById('lottery-view').style.display = 'block';
         }
 
         function backToHomeFromLottery() {
             stopCurrentAudio();
             isLotteryMode = false;
-            document.getElementById('lottery-view').classList.add('hidden');
-            const homeView = document.getElementById('home-view');
-            homeView.classList.remove('hidden');
-            homeView.classList.add('flex');
+            document.getElementById('lottery-view').style.display = 'none';
+            document.getElementById('home-view').style.display = 'flex';
         }
 
         function replayCurrentAudio() {
